@@ -9,41 +9,152 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/styles.css" />
 <link rel="stylesheet" href="/css/admin.css" />
+<link rel="stylesheet" href="/css/admin-redesign.css" />
 </head>
 <body class="admin">
 <header class="topbar"><div class="topbar__inner"><a class="brand" href="/"><span class="brand__mark"><img src="/img/logo-cedia.png" alt="Grupo CEDIA" /></span><span class="brand__text"><strong>Grupo CEDIA</strong><span>Ingeniería e Integración Tecnológica</span></span></a><span style="color:var(--text-muted)">Panel de administración</span></div></header>
 <main class="admin-main">
-<section id="loginCard" class="admin-card"><h2>Acceso</h2><p class="hint">Inicia sesión con la contraseña administrativa. La sesión se guarda en una cookie HttpOnly y no en localStorage.</p><form id="loginForm" class="row"><input id="adminUsername" autocomplete="username" placeholder="Usuario (vacío para administrador principal)" /><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Contraseña de administrador" required /><button type="submit">Entrar</button></form><div id="loginMsg" class="msg"></div></section>
-<div id="adminContent" hidden>
-<nav class="admin-quicknav"><a href="#serviceModule">Servicio técnico</a><a data-admin-only href="#ordersModule">Pedidos</a><a data-admin-only href="#productsModule">Productos</a><a data-admin-only href="#inventoryModule">Inventario</a><a data-admin-only href="#usersModule">Usuarios</a></nav>
-<section class="admin-card" data-admin-only><div class="row" style="justify-content:space-between"><h2 style="margin:0">Estado de conexiones</h2><button id="logoutBtn" type="button">Cerrar sesión</button></div><div id="statusList" class="status-list">Cargando…</div><a class="ml-connect" href="/api/mercadolibre/connect" target="_blank">Conectar cuenta de Mercado Libre →</a></section>
-<section class="admin-card" data-admin-only><h2>Márgenes de venta</h2><p class="hint">El precio final se calcula en el servidor a partir del costo real del proveedor y estas reglas.</p><form id="settingsForm" class="settings-form"><label>Margen general (%)<input type="number" name="globalMarkupPercent" step="0.1" min="0" max="200" required /></label><fieldset><legend>Margen por proveedor (vacío = usar el general)</legend><label>Syscom <input type="number" name="syscom" step="0.1" min="0" max="200" placeholder="—" /></label><label>CT Internacional <input type="number" name="ctonline" step="0.1" min="0" max="200" placeholder="—" /></label><label>TVC en Línea <input type="number" name="tvc" step="0.1" min="0" max="200" placeholder="—" /></label></fieldset><label class="checkbox"><input type="checkbox" name="roundToNine" /> Redondear precios a terminación .90</label><label>Margen para distribuidores aprobados (%) — vacío = usar el general<input type="number" name="distributorMarkupPercent" step="0.1" min="0" max="200" placeholder="—" /></label><button type="submit">Guardar márgenes</button><span id="settingsMsg" class="msg"></span></form></section>
-<section class="admin-card" data-admin-only><h2>Solicitudes de distribuidor</h2><p class="hint">Aprueba o rechaza cuentas de distribuidor. Solo las aprobadas pueden iniciar sesión y ver precios de mayoreo.</p><div class="row" style="margin-bottom:12px"><button id="distFilterPending" type="button" class="tab-btn active">Pendientes</button><button id="distFilterAll" type="button" class="tab-btn">Todas</button></div><div id="distributorsList" class="orders-list">Cargando…</div></section>
-<section class="admin-card" data-admin-only id="productsModule"><h2>Productos CEDIA</h2><p class="hint">Productos propios/manuales. No dependen de ningún proveedor externo.</p>
-<form id="productForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>SKU / Modelo<input name="sku" required></label><label>Nombre<input name="name" required></label><label>Marca<input name="brand"></label><label>Categoría<input name="category"></label><label>Descripción<textarea name="description" rows="4"></textarea></label><label>Costo<input type="number" name="cost" step="0.01" min="0" value="0"></label><label>Precio público<input type="number" name="publicPrice" step="0.01" min="0" required></label><label>Precio distribuidor<input type="number" name="distributorPrice" step="0.01" min="0" placeholder="Opcional"></label><label>Existencia<input type="number" name="stock" min="0" step="1" value="0" required></label><label>Subir imágenes<input type="file" name="imageFiles" id="productImageFiles" accept="image/jpeg,image/png,image/webp" multiple><small class="hint">Hasta 5 imágenes JPG, PNG o WebP; máximo 5 MB cada una.</small></label><div id="productImagePreview" class="upload-preview"></div><label>URLs de imágenes (opcional, una por línea)<textarea name="images" rows="3" placeholder="También puedes usar URLs externas"></textarea></label><label class="checkbox"><input type="checkbox" name="active" checked> Producto activo</label><div class="row"><button type="submit">Guardar producto</button><button type="button" class="secondary" id="productCancel">Limpiar</button><span id="productMsg" class="msg"></span></div></form><div id="manualProductsList" class="admin-grid-list">Cargando…</div></section>
-<section class="admin-card" data-admin-only id="inventoryModule"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Movimientos de inventario</h2><p class="hint">Entradas, ventas, devoluciones y ajustes de los productos CEDIA.</p></div><button type="button" class="secondary" id="inventoryRefresh">Actualizar</button></div><div id="inventoryMovements" class="inventory-table">Cargando…</div></section>
 
-<section class="admin-card" data-admin-only><h2>Banners y publicidad</h2><p class="hint">Los banners activos se muestran en carrusel en la tienda. Usa una URL pública de imagen.</p>
-<form id="bannerForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>Título<input name="title"></label><label>Subtítulo<input name="subtitle"></label><label>Subir imagen del banner<input type="file" name="imageFile" id="bannerImageFile" accept="image/jpeg,image/png,image/webp"><small class="hint">JPG, PNG o WebP; máximo 5 MB.</small></label><div id="bannerImagePreview" class="upload-preview"></div><label>URL de imagen (opcional)<input type="text" name="image" placeholder="También puedes usar una URL externa"></label><label>Texto del botón<input name="buttonText" placeholder="Ver promoción"></label><label>Enlace del botón<input name="link" placeholder="/#catalogo o URL"></label><label>Inicio<input type="datetime-local" name="startsAt"></label><label>Fin<input type="datetime-local" name="endsAt"></label><label>Orden<input type="number" name="sortOrder" value="0"></label><label class="checkbox"><input type="checkbox" name="active" checked> Banner activo</label><div class="row"><button type="submit">Guardar banner</button><button type="button" class="secondary" id="bannerCancel">Limpiar</button><span id="bannerMsg" class="msg"></span></div></form><div id="bannersList" class="admin-grid-list">Cargando…</div></section>
+<section id="loginCard" class="admin-card admin-auth-card"><h2>Acceso</h2><p class="hint">Inicia sesión con la contraseña administrativa. La sesión se guarda en una cookie HttpOnly y no en localStorage.</p><form id="loginForm" class="row"><input id="adminUsername" autocomplete="username" placeholder="Usuario (vacío para administrador principal)" /><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Contraseña de administrador" required /><button type="submit">Entrar</button></form><div id="loginMsg" class="msg"></div></section>
 
-<section class="admin-card" data-admin-only><h2>Promociones y descuentos</h2><p class="hint">El descuento se calcula en el servidor y también se usa al cobrar en Mercado Pago.</p>
-<form id="promoForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>Nombre de promoción<input name="name" required></label><label>Aplicar a<select name="targetType"><option value="all">Todo el catálogo</option><option value="product">Producto (ID o SKU)</option><option value="category">Categoría</option><option value="brand">Marca</option></select></label><label>Valor objetivo<input name="targetValue" placeholder="Ej. PAGO-5, Videovigilancia, Dahua"></label><label>Descuento (%)<input type="number" name="discountPercent" min="0.01" max="99.99" step="0.01" required></label><label>Inicio<input type="datetime-local" name="startsAt"></label><label>Fin<input type="datetime-local" name="endsAt"></label><label class="checkbox"><input type="checkbox" name="applyDistributor"> Aplicar también a distribuidores</label><label class="checkbox"><input type="checkbox" name="active" checked> Promoción activa</label><div class="row"><button type="submit">Guardar promoción</button><button type="button" class="secondary" id="promoCancel">Limpiar</button><span id="promoMsg" class="msg"></span></div></form><div id="promotionsList" class="admin-grid-list">Cargando…</div></section>
-<section class="admin-card" data-admin-only id="ordersModule"><h2>Pedidos y seguimiento</h2><p class="hint">El pago se sincroniza con Mercado Pago. Aquí puedes gestionar preparación, envío, paquetería, guía y entrega del pedido.</p><div id="ordersList" class="orders-list">Sin datos aún</div></section>
+<div id="adminContent" class="admin-shell" hidden>
 
-<section class="admin-card" id="serviceModule">
-  <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Servicio técnico</h2><p class="hint">Órdenes privadas FNB · recepción, diagnóstico, autorización y entrega.</p></div><button type="button" id="newServiceBtn">+ Nueva orden</button></div>
-  <form id="serviceForm" class="service-form" hidden>
-    <h3>Nueva orden de recepción</h3>
-    <div class="service-grid"><label>Cliente *<input name="customerName" required></label><label>Teléfono *<input name="customerPhone" required></label><label>Correo<input name="customerEmail" type="email"></label><label>Tipo *<select name="equipmentType" required><option value="">Selecciona</option><option>Laptop</option><option>Smartphone</option><option>Tablet</option><option>PC</option><option>Otro</option></select></label><label>Marca y modelo *<input name="brandModel" required></label><label>S/N o IMEI<input name="serial"></label><label>Contraseña / patrón<input name="unlockCode"></label><label class="checkbox"><input type="checkbox" name="noKey"> Sin clave</label></div>
-    <h4>Estado físico</h4><div class="check-grid"><label><input type="checkbox" name="screenScratches"> Rayas/manchas/pantalla dañada</label><label><input type="checkbox" name="caseDamage"> Golpes/rayones/tornillos faltantes</label><label><input type="checkbox" name="portsDamage"> Puerto de carga/USB/audio dañado</label><label><input type="checkbox" name="humidity"> Indicios/sensores de humedad</label><label><input type="checkbox" name="buttonsDamage"> Botones con falla</label></div><label>Observaciones físicas<textarea name="physicalNotes" rows="2"></textarea></label>
-    <h4>Prueba rápida (si enciende)</h4><div class="check-grid"><label><input type="checkbox" name="powersOn"> Enciende/carga sistema</label><label><input type="checkbox" name="imageOk"> Imagen OK</label><label><input type="checkbox" name="inputOk"> Táctil/teclado OK</label><label><input type="checkbox" name="camerasOk"> Cámaras OK</label><label><input type="checkbox" name="audioOk"> Micrófono/altavoz OK</label><label><input type="checkbox" name="wifiOk"> Wi‑Fi/Bluetooth OK</label></div>
-    <h4>Accesorios recibidos</h4><div class="check-grid"><label><input type="checkbox" name="charger"> Cargador</label><label><input type="checkbox" name="caseProtector"> Funda/protector</label><label><input type="checkbox" name="simSd"> SIM/Micro SD</label><label><input type="checkbox" name="box"> Caja original</label></div><label>Otros accesorios<input name="otherAccessories"></label>
-    <h4>Falla y recepción</h4><label>Falla según el cliente *<textarea name="reportedFault" rows="3" required></textarea></label><label>Observaciones del técnico/recepción<textarea name="techNotes" rows="3"></textarea></label><label>Respaldo<select name="backup"><option value="no">No</option><option value="yes">Sí (costo extra)</option><option value="no_power">No enciende</option></select></label><label>Presupuesto inicial<input name="initialBudget" type="number" step="0.01" min="0"></label><label>Fotografías<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
-    <div class="terms-box"><strong>Términos de recepción</strong><p>El cliente declara el estado y accesorios registrados. El diagnóstico final puede variar tras la apertura. El negocio no se hace responsable por pérdida de datos no respaldados ni por fallas ocultas derivadas de golpes o líquidos previos. Los riesgos, costo de revisión y plazo de abandono deberán comunicarse conforme a la política vigente del negocio.</p><label class="checkbox"><input type="checkbox" name="acceptTerms" required> El cliente acepta los términos y el checklist registrado.</label></div>
-    <label><strong>Firma del cliente — recepción/aceptación (opcional si enviarás link)</strong></label><canvas id="receptionSignature" class="signature-pad" width="700" height="180"></canvas><button type="button" class="secondary" data-clear-signature="receptionSignature">Limpiar firma</button>
-    <div class="row"><button type="submit">Levantar orden</button><button type="button" class="secondary" id="cancelServiceBtn">Cancelar</button><span id="serviceMsg" class="msg"></span></div>
-  </form>
-  <div id="serviceOrdersList" class="orders-list">Cargando…</div>
-</section>
-<section class="admin-card" data-admin-only id="usersModule"><h2>Usuarios del panel</h2><p class="hint">Crea cuentas separadas. Recepción solo ve Servicio Técnico; Técnico puede actualizar diagnóstico y reparación.</p><form id="userForm" class="settings-form admin-editor"><label>Nombre<input name="name" required></label><label>Usuario<input name="username" required></label><label>Contraseña<input name="password" type="password" minlength="8" required></label><label>Rol<select name="role"><option value="reception">Recepción</option><option value="technician">Técnico</option><option value="admin">Administrador</option></select></label><button>Crear usuario</button><span id="userMsg" class="msg"></span></form><div id="usersList" class="admin-grid-list"></div></section>
-</div></main><script src="/js/admin.js"></script></body></html>
+<nav class="admin-sidebar" id="adminSidebar" aria-label="Secciones del panel">
+  <button type="button" class="nav-item is-active" data-panel-target="panel-service">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2z"/></svg></span>
+    <span>Servicio técnico</span>
+  </button>
+  <button type="button" class="nav-item" data-admin-only data-panel-target="panel-orders">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+    <span>Pedidos</span>
+  </button>
+  <button type="button" class="nav-item" data-admin-only data-panel-target="panel-catalog">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+    <span>Catálogo</span>
+  </button>
+  <button type="button" class="nav-item" data-admin-only data-panel-target="panel-sales">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="18" x2="18" y2="6"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg></span>
+    <span>Ventas</span>
+  </button>
+  <button type="button" class="nav-item" data-admin-only data-panel-target="panel-team">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.2 14.3c2.6.3 4.3 2.3 4.3 5.2"/></svg></span>
+    <span>Equipo</span>
+  </button>
+  <div class="admin-sidebar__spacer"></div>
+  <button id="logoutBtn" type="button" class="nav-item nav-item--logout">
+    <span class="nav-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></span>
+    <span>Cerrar sesión</span>
+  </button>
+</nav>
+
+<div class="admin-content">
+
+  <div class="admin-panel is-active" id="panel-service" data-panel-id="panel-service">
+    <section class="admin-card" id="serviceModule">
+      <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Servicio técnico</h2><p class="hint">Órdenes privadas FNB · recepción, diagnóstico, autorización y entrega.</p></div><button type="button" id="newServiceBtn">+ Nueva orden</button></div>
+      <form id="serviceForm" class="service-form" hidden>
+        <h3>Nueva orden de recepción</h3>
+        <div class="service-grid"><label>Cliente *<input name="customerName" required></label><label>Teléfono *<input name="customerPhone" required></label><label>Correo<input name="customerEmail" type="email"></label><label>Tipo *<select name="equipmentType" required><option value="">Selecciona</option><option>Laptop</option><option>Smartphone</option><option>Tablet</option><option>PC</option><option>Otro</option></select></label><label>Marca y modelo *<input name="brandModel" required></label><label>S/N o IMEI<input name="serial"></label><label>Contraseña / patrón<input name="unlockCode"></label><label class="checkbox"><input type="checkbox" name="noKey"> Sin clave</label></div>
+        <h4>Estado físico</h4><div class="check-grid"><label><input type="checkbox" name="screenScratches"> Rayas/manchas/pantalla dañada</label><label><input type="checkbox" name="caseDamage"> Golpes/rayones/tornillos faltantes</label><label><input type="checkbox" name="portsDamage"> Puerto de carga/USB/audio dañado</label><label><input type="checkbox" name="humidity"> Indicios/sensores de humedad</label><label><input type="checkbox" name="buttonsDamage"> Botones con falla</label></div><label>Observaciones físicas<textarea name="physicalNotes" rows="2"></textarea></label>
+        <h4>Prueba rápida (si enciende)</h4><div class="check-grid"><label><input type="checkbox" name="powersOn"> Enciende/carga sistema</label><label><input type="checkbox" name="imageOk"> Imagen OK</label><label><input type="checkbox" name="inputOk"> Táctil/teclado OK</label><label><input type="checkbox" name="camerasOk"> Cámaras OK</label><label><input type="checkbox" name="audioOk"> Micrófono/altavoz OK</label><label><input type="checkbox" name="wifiOk"> Wi‑Fi/Bluetooth OK</label></div>
+        <h4>Accesorios recibidos</h4><div class="check-grid"><label><input type="checkbox" name="charger"> Cargador</label><label><input type="checkbox" name="caseProtector"> Funda/protector</label><label><input type="checkbox" name="simSd"> SIM/Micro SD</label><label><input type="checkbox" name="box"> Caja original</label></div><label>Otros accesorios<input name="otherAccessories"></label>
+        <h4>Falla y recepción</h4><label>Falla según el cliente *<textarea name="reportedFault" rows="3" required></textarea></label><label>Observaciones del técnico/recepción<textarea name="techNotes" rows="3"></textarea></label><label>Respaldo<select name="backup"><option value="no">No</option><option value="yes">Sí (costo extra)</option><option value="no_power">No enciende</option></select></label><label>Presupuesto inicial<input name="initialBudget" type="number" step="0.01" min="0"></label><label>Fotografías<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <div class="terms-box"><strong>Términos de recepción</strong><p>El cliente declara el estado y accesorios registrados. El diagnóstico final puede variar tras la apertura. El negocio no se hace responsable por pérdida de datos no respaldados ni por fallas ocultas derivadas de golpes o líquidos previos. Los riesgos, costo de revisión y plazo de abandono deberán comunicarse conforme a la política vigente del negocio.</p><label class="checkbox"><input type="checkbox" name="acceptTerms" required> El cliente acepta los términos y el checklist registrado.</label></div>
+        <label><strong>Firma del cliente — recepción/aceptación (opcional si enviarás link)</strong></label><canvas id="receptionSignature" class="signature-pad" width="700" height="180"></canvas><button type="button" class="secondary" data-clear-signature="receptionSignature">Limpiar firma</button>
+        <div class="row"><button type="submit">Levantar orden</button><button type="button" class="secondary" id="cancelServiceBtn">Cancelar</button><span id="serviceMsg" class="msg"></span></div>
+      </form>
+      <div id="serviceOrdersList" class="orders-list">Cargando…</div>
+    </section>
+  </div>
+
+  <div class="admin-panel" id="panel-orders" data-panel-id="panel-orders">
+    <section class="admin-card" data-admin-only id="ordersModule"><h2>Pedidos y seguimiento</h2><p class="hint">El pago se sincroniza con Mercado Pago. Aquí puedes gestionar preparación, envío, paquetería, guía y entrega del pedido.</p><div id="ordersList" class="orders-list">Sin datos aún</div></section>
+  </div>
+
+  <div class="admin-panel" id="panel-catalog" data-panel-id="panel-catalog">
+    <div class="panel-header">
+      <span class="panel-header__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <div><h1>Catálogo</h1><p>Productos propios, inventario, banners y promociones de la tienda.</p></div>
+    </div>
+    <div class="subtabs" data-subtab-group="catalog">
+      <button type="button" class="subtab-btn is-active" data-subtab-target="sub-catalog-products">Productos</button>
+      <button type="button" class="subtab-btn" data-subtab-target="sub-catalog-inventory">Inventario</button>
+      <button type="button" class="subtab-btn" data-subtab-target="sub-catalog-banners">Banners</button>
+      <button type="button" class="subtab-btn" data-subtab-target="sub-catalog-promos">Promociones</button>
+    </div>
+    <div class="subpanel is-active" data-subtab-id="sub-catalog-products">
+      <section class="admin-card" data-admin-only id="productsModule">
+        <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Productos CEDIA</h2><p class="hint">Productos propios/manuales. No dependen de ningún proveedor externo.</p></div><button type="button" id="productNewBtn">+ Nuevo producto</button></div>
+        <input type="search" id="productSearchInput" class="product-search" placeholder="Buscar por nombre, SKU, marca o categoría…">
+        <div id="manualProductsList" class="admin-grid-list">Cargando…</div>
+      </section>
+      <div class="product-modal" id="productModal">
+        <div class="product-modal__backdrop"></div>
+        <div class="product-modal__dialog">
+          <div class="product-modal__head"><h3 id="productModalTitle">Nuevo producto</h3><button type="button" class="product-modal__close" id="productModalClose" aria-label="Cerrar">×</button></div>
+          <form id="productForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>SKU / Modelo<input name="sku" required></label><label>Nombre<input name="name" required></label><label>Marca<input name="brand"></label><label>Categoría<input name="category"></label><label>Descripción<textarea name="description" rows="4"></textarea></label><label>Costo<input type="number" name="cost" step="0.01" min="0" value="0"></label><label>Precio público<input type="number" name="publicPrice" step="0.01" min="0" required></label><label>Precio distribuidor<input type="number" name="distributorPrice" step="0.01" min="0" placeholder="Opcional"></label><label>Existencia<input type="number" name="stock" min="0" step="1" value="0" required></label><label>Alerta de stock bajo<input type="number" name="lowStockAlert" min="0" step="1" placeholder="Ej. 3 — se marca en la tarjeta del producto"></label><label>Garantía<input name="warranty" placeholder="Ej. 6 meses"></label><label>Peso (kg)<input type="number" name="weightKg" step="0.01" min="0" placeholder="Para cotizar envío a futuro"></label><label>Código de barras / UPC<input name="barcode" placeholder="Opcional"></label><label>Subir imágenes<input type="file" name="imageFiles" id="productImageFiles" accept="image/jpeg,image/png,image/webp" multiple><small class="hint">Hasta 5 imágenes JPG, PNG o WebP; máximo 5 MB cada una.</small></label><div id="productImagePreview" class="upload-preview"></div><label>URLs de imágenes (opcional, una por línea)<textarea name="images" rows="3" placeholder="También puedes usar URLs externas"></textarea></label><label class="checkbox"><input type="checkbox" name="active" checked> Producto activo</label><label class="checkbox"><input type="checkbox" name="featured"> Destacar en la tienda</label><div class="row"><button type="submit">Guardar producto</button><button type="button" class="secondary" id="productCancel">Cancelar</button><span id="productMsg" class="msg"></span></div></form>
+        </div>
+      </div>
+    </div>
+    <div class="subpanel" data-subtab-id="sub-catalog-inventory">
+      <section class="admin-card" data-admin-only id="inventoryModule"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Movimientos de inventario</h2><p class="hint">Entradas, ventas, devoluciones y ajustes de los productos CEDIA.</p></div><button type="button" class="secondary" id="inventoryRefresh">Actualizar</button></div><div id="inventoryMovements" class="inventory-table">Cargando…</div></section>
+    </div>
+    <div class="subpanel" data-subtab-id="sub-catalog-banners">
+      <section class="admin-card" data-admin-only>
+        <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Banners y publicidad</h2><p class="hint">Los banners activos se muestran en carrusel en la tienda.</p></div><button type="button" id="bannerNewBtn">+ Nuevo banner</button></div>
+        <div id="bannersList" class="admin-grid-list">Cargando…</div>
+      </section>
+      <div class="product-modal" id="bannerModal">
+        <div class="product-modal__backdrop"></div>
+        <div class="product-modal__dialog">
+          <div class="product-modal__head"><h3 id="bannerModalTitle">Nuevo banner</h3><button type="button" class="product-modal__close" id="bannerModalClose" aria-label="Cerrar">×</button></div>
+          <form id="bannerForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>Título<input name="title"></label><label>Subtítulo<input name="subtitle"></label><label>Subir imagen del banner<input type="file" name="imageFile" id="bannerImageFile" accept="image/jpeg,image/png,image/webp"><small class="hint">JPG, PNG o WebP; máximo 5 MB.</small></label><div id="bannerImagePreview" class="upload-preview"></div><label>URL de imagen (opcional)<input type="text" name="image" placeholder="También puedes usar una URL externa"></label><label>Texto del botón<input name="buttonText" placeholder="Ver promoción"></label><label>Enlace del botón<input name="link" placeholder="/#catalogo o URL"></label><label>Inicio<input type="datetime-local" name="startsAt"></label><label>Fin<input type="datetime-local" name="endsAt"></label><label>Orden<input type="number" name="sortOrder" value="0"></label><label class="checkbox"><input type="checkbox" name="active" checked> Banner activo</label><div class="row"><button type="submit">Guardar banner</button><button type="button" class="secondary" id="bannerCancel">Cancelar</button><span id="bannerMsg" class="msg"></span></div></form>
+        </div>
+      </div>
+    </div>
+    <div class="subpanel" data-subtab-id="sub-catalog-promos">
+      <section class="admin-card" data-admin-only>
+        <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Promociones y descuentos</h2><p class="hint">El descuento se calcula en el servidor y también se usa al cobrar en Mercado Pago.</p></div><button type="button" id="promoNewBtn">+ Nueva promoción</button></div>
+        <div id="promotionsList" class="admin-grid-list">Cargando…</div>
+      </section>
+      <div class="product-modal" id="promoModal">
+        <div class="product-modal__backdrop"></div>
+        <div class="product-modal__dialog">
+          <div class="product-modal__head"><h3 id="promoModalTitle">Nueva promoción</h3><button type="button" class="product-modal__close" id="promoModalClose" aria-label="Cerrar">×</button></div>
+          <form id="promoForm" class="settings-form admin-editor"><input type="hidden" name="id"><label>Nombre de promoción<input name="name" required></label><label>Aplicar a<select name="targetType"><option value="all">Todo el catálogo</option><option value="product">Producto (ID o SKU)</option><option value="category">Categoría</option><option value="brand">Marca</option></select></label><label>Valor objetivo<input name="targetValue" placeholder="Ej. PAGO-5, Videovigilancia, Dahua"></label><label>Descuento (%)<input type="number" name="discountPercent" min="0.01" max="99.99" step="0.01" required></label><label>Inicio<input type="datetime-local" name="startsAt"></label><label>Fin<input type="datetime-local" name="endsAt"></label><label class="checkbox"><input type="checkbox" name="applyDistributor"> Aplicar también a distribuidores</label><label class="checkbox"><input type="checkbox" name="active" checked> Promoción activa</label><div class="row"><button type="submit">Guardar promoción</button><button type="button" class="secondary" id="promoCancel">Cancelar</button><span id="promoMsg" class="msg"></span></div></form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="panel-sales" data-panel-id="panel-sales">
+    <div class="panel-header">
+      <span class="panel-header__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="18" x2="18" y2="6"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg></span>
+      <div><h1>Ventas</h1><p>Conexiones con proveedores, márgenes de precio y cuentas de distribuidor.</p></div>
+    </div>
+    <div class="subtabs" data-subtab-group="sales">
+      <button type="button" class="subtab-btn is-active" data-subtab-target="sub-sales-connections">Conexiones</button>
+      <button type="button" class="subtab-btn" data-subtab-target="sub-sales-margins">Márgenes</button>
+      <button type="button" class="subtab-btn" data-subtab-target="sub-sales-distributors">Distribuidores</button>
+    </div>
+    <div class="subpanel is-active" data-subtab-id="sub-sales-connections">
+      <section class="admin-card" data-admin-only><div class="row" style="justify-content:space-between"><h2 style="margin:0">Estado de conexiones</h2></div><div id="statusList" class="status-list">Cargando…</div><a class="ml-connect" href="/api/mercadolibre/connect" target="_blank">Conectar cuenta de Mercado Libre →</a></section>
+    </div>
+    <div class="subpanel" data-subtab-id="sub-sales-margins">
+      <section class="admin-card" data-admin-only><h2>Márgenes de venta</h2><p class="hint">El precio final se calcula en el servidor a partir del costo real del proveedor y estas reglas.</p><form id="settingsForm" class="settings-form"><label>Margen general (%)<input type="number" name="globalMarkupPercent" step="0.1" min="0" max="200" required /></label><fieldset><legend>Margen por proveedor (vacío = usar el general)</legend><label>Syscom <input type="number" name="syscom" step="0.1" min="0" max="200" placeholder="—" /></label><label>CT Internacional <input type="number" name="ctonline" step="0.1" min="0" max="200" placeholder="—" /></label><label>TVC en Línea <input type="number" name="tvc" step="0.1" min="0" max="200" placeholder="—" /></label></fieldset><label class="checkbox"><input type="checkbox" name="roundToNine" /> Redondear precios a terminación .90</label><label>Margen para distribuidores aprobados (%) — vacío = usar el general<input type="number" name="distributorMarkupPercent" step="0.1" min="0" max="200" placeholder="—" /></label><button type="submit">Guardar márgenes</button><span id="settingsMsg" class="msg"></span></form></section>
+    </div>
+    <div class="subpanel" data-subtab-id="sub-sales-distributors">
+      <section class="admin-card" data-admin-only><h2>Solicitudes de distribuidor</h2><p class="hint">Aprueba o rechaza cuentas de distribuidor. Solo las aprobadas pueden iniciar sesión y ver precios de mayoreo.</p><div class="row" style="margin-bottom:12px"><button id="distFilterPending" type="button" class="tab-btn active">Pendientes</button><button id="distFilterAll" type="button" class="tab-btn">Todas</button></div><div id="distributorsList" class="orders-list">Cargando…</div></section>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="panel-team" data-panel-id="panel-team">
+    <section class="admin-card" data-admin-only id="usersModule"><h2>Usuarios del panel</h2><p class="hint">Crea cuentas separadas. Recepción solo ve Servicio Técnico; Técnico puede actualizar diagnóstico y reparación.</p><form id="userForm" class="settings-form admin-editor"><label>Nombre<input name="name" required></label><label>Usuario<input name="username" required></label><label>Contraseña<input name="password" type="password" minlength="8" required></label><label>Rol<select name="role"><option value="reception">Recepción</option><option value="technician">Técnico</option><option value="admin">Administrador</option></select></label><button type="submit">Crear usuario</button><span id="userMsg" class="msg"></span></form><div id="usersList" class="admin-grid-list"></div></section>
+  </div>
+
+</div>
+</div>
+</main>
+<script src="/js/admin.js"></script>
+<script src="/js/admin-nav.js"></script>
+</body></html>
