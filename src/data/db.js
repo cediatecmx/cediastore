@@ -89,6 +89,11 @@ async function init() {
       distributor_price NUMERIC(12,2), stock INTEGER NOT NULL DEFAULT 0, images JSONB NOT NULL DEFAULT '[]'::jsonb,
       active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    ALTER TABLE manual_products ADD COLUMN IF NOT EXISTS warranty TEXT;
+    ALTER TABLE manual_products ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(8,3);
+    ALTER TABLE manual_products ADD COLUMN IF NOT EXISTS barcode TEXT;
+    ALTER TABLE manual_products ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT false;
+    ALTER TABLE manual_products ADD COLUMN IF NOT EXISTS low_stock_alert INTEGER;
     CREATE TABLE IF NOT EXISTS banners (
       id TEXT PRIMARY KEY, title TEXT, subtitle TEXT, image_url TEXT NOT NULL, button_text TEXT, link_url TEXT,
       starts_at TIMESTAMPTZ, ends_at TIMESTAMPTZ, sort_order INTEGER NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true,

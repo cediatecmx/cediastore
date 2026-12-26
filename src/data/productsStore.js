@@ -9,6 +9,9 @@ function rowToProduct(r) {
     publicPrice: Number(r.public_price || 0), distributorPrice: r.distributor_price == null ? null : Number(r.distributor_price),
     price: Number(r.public_price || 0), currency: 'MXN', stock: Number(r.stock || 0),
     images: Array.isArray(r.images) ? r.images : [], active: !!r.active,
+    warranty: r.warranty || '', weightKg: r.weight_kg == null ? null : Number(r.weight_kg),
+    barcode: r.barcode || '', featured: !!r.featured,
+    lowStockAlert: r.low_stock_alert == null ? null : Number(r.low_stock_alert),
     createdAt: r.created_at, updatedAt: r.updated_at,
   };
 }
@@ -27,9 +30,10 @@ async function create(p) {
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(`INSERT INTO manual_products
-      (id,sku,name,brand,category,description,cost,public_price,distributor_price,stock,images,active)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [id,p.sku,p.name,p.brand,p.category,p.description,p.cost,p.publicPrice,p.distributorPrice,p.stock,JSON.stringify(p.images||[]),p.active]);
+      (id,sku,name,brand,category,description,cost,public_price,distributor_price,stock,images,active,warranty,weight_kg,barcode,featured,low_stock_alert)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
+      [id,p.sku,p.name,p.brand,p.category,p.description,p.cost,p.publicPrice,p.distributorPrice,p.stock,JSON.stringify(p.images||[]),p.active,
+       p.warranty||null,p.weightKg,p.barcode||null,!!p.featured,p.lowStockAlert]);
     if (Number(p.stock) !== 0) {
       await client.query(`INSERT INTO inventory_movements
         (product_id,movement_type,quantity,stock_after,reason) VALUES($1,'initial',$2,$3,$4)`,
@@ -51,8 +55,9 @@ async function update(id,p) {
     if (!before.rowCount) { await client.query('ROLLBACK'); return null; }
     const oldStock = Number(before.rows[0].stock || 0);
     const { rows } = await client.query(`UPDATE manual_products SET sku=$2,name=$3,brand=$4,category=$5,description=$6,cost=$7,
-      public_price=$8,distributor_price=$9,stock=$10,images=$11,active=$12,updated_at=NOW() WHERE id=$1 RETURNING *`,
-      [internalId,p.sku,p.name,p.brand,p.category,p.description,p.cost,p.publicPrice,p.distributorPrice,p.stock,JSON.stringify(p.images||[]),p.active]);
+      public_price=$8,distributor_price=$9,stock=$10,images=$11,active=$12,warranty=$13,weight_kg=$14,barcode=$15,featured=$16,low_stock_alert=$17,updated_at=NOW() WHERE id=$1 RETURNING *`,
+      [internalId,p.sku,p.name,p.brand,p.category,p.description,p.cost,p.publicPrice,p.distributorPrice,p.stock,JSON.stringify(p.images||[]),p.active,
+       p.warranty||null,p.weightKg,p.barcode||null,!!p.featured,p.lowStockAlert]);
     const newStock = Number(p.stock || 0);
     const delta = newStock - oldStock;
     if (delta !== 0) {
