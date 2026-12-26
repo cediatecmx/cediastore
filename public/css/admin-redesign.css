@@ -1,0 +1,365 @@
+/* =========================================================================
+   Panel admin v3 — rediseño de navegación y UI
+   Este archivo se carga DESPUÉS de admin.css: solo añade la estructura de
+   barra lateral + pestañas + transiciones y pule tarjetas/botones.
+   No se tocó ningún id, name ni data-attribute que usa admin.js.
+   ========================================================================= */
+
+:root {
+  --success: #1F9254;
+  --warning: #B5790A;
+  --danger: #DC3545;
+  --shadow-soft: 0 1px 2px rgba(16, 23, 58, 0.04), 0 8px 24px rgba(16, 23, 58, 0.05);
+  --shadow-lift: 0 10px 28px rgba(16, 23, 58, 0.1);
+}
+
+[hidden] { display: none !important; }
+
+/* admin.css ya pone max-width/padding/flex en .admin-main para la pantalla
+   de acceso (login centrado). Los neutralizamos aquí porque .admin-shell
+   (la vista ya logueada) maneja su propio ancho y separación. */
+.admin-main { max-width: none; padding: 0; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ---------- Pantalla de acceso ---------- */
+.admin-auth-card {
+  max-width: 440px;
+  margin: 72px auto 0;
+}
+
+/* ---------- Estructura general: barra lateral + contenido ---------- */
+.admin-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.admin-sidebar {
+  width: 234px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+
+.admin-sidebar__spacer { flex: 1; min-height: 8px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-family: var(--font-body);
+  font-size: 0.87rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover { background: var(--surface); }
+.nav-item:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; }
+.nav-item.is-active { background: rgba(11, 31, 82, 0.08); color: var(--royal); }
+.nav-item.is-active .nav-item__icon { color: var(--royal); }
+
+.nav-item__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+.nav-item__icon svg { width: 18px; height: 18px; display: block; }
+
+.nav-item--logout {
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.nav-item--logout:hover { color: var(--danger); background: transparent; }
+
+/* ---------- Área de contenido ---------- */
+.admin-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.admin-panel { display: none; }
+.admin-panel.is-active {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: panel-in 0.2s ease;
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header { display: flex; align-items: flex-start; gap: 14px; }
+.panel-header__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--royal);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.panel-header__icon svg { width: 21px; height: 21px; }
+.panel-header h1 { font-family: var(--font-display); font-size: 1.28rem; margin: 2px 0 3px; }
+.panel-header p { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+
+/* ---------- Sub-pestañas dentro de un panel ---------- */
+.subtabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.subtab-btn {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.subtab-btn:hover { background: var(--white); }
+.subtab-btn:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; }
+.subtab-btn.is-active { background: var(--royal); color: var(--white); border-color: var(--royal); }
+
+.subpanel { display: none; flex-direction: column; gap: 20px; }
+.subpanel.is-active { display: flex; animation: panel-in 0.18s ease; }
+
+/* ---------- Pulido de tarjetas y filas de lista ---------- */
+.admin-card {
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-list-item,
+.dist-card,
+.order-card {
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.admin-list-item:hover,
+.dist-card:hover,
+.order-card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
+}
+
+/* ---------- Botones ---------- */
+.admin-content button[type="submit"],
+.row > button:not(.secondary) {
+  background: var(--royal);
+  color: var(--white);
+  border: none;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.87rem;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+  box-shadow: 0 1px 2px rgba(11, 31, 82, 0.15);
+}
+.admin-content button[type="submit"]:hover,
+.row > button:not(.secondary):hover {
+  background: var(--royal-soft);
+  box-shadow: 0 4px 14px rgba(11, 31, 82, 0.22);
+}
+.admin-content button[type="submit"]:active,
+.row > button:not(.secondary):active { transform: translateY(1px); }
+
+/* .settings-form es flex-column, así que un botón suelto (Márgenes, Usuarios)
+   se estira a todo el ancho por defecto; lo regresamos a su tamaño natural. */
+.settings-form > button[type="submit"] { align-self: flex-start; }
+
+.admin-content button.secondary,
+.row > button.secondary {
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.87rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.admin-content button.secondary:hover,
+.row > button.secondary:hover { background: var(--surface); border-color: var(--text-muted); }
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 1px;
+}
+
+/* ---------- Buscador de productos ---------- */
+.product-search {
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  max-width: 420px;
+}
+
+/* ---------- Rejilla de productos (vista "producto por producto") ---------- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.product-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.product-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+.product-card__media {
+  position: relative;
+  aspect-ratio: 1.3 / 1;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-card__media img { width: 100%; height: 100%; object-fit: contain; }
+.product-card__noimg { color: var(--text-muted); font-size: 0.78rem; }
+.product-card__featured {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--purple);
+  color: var(--white);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.product-card__body { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.product-card__name { font-family: var(--font-display); font-size: 0.92rem; line-height: 1.3; }
+.product-card__meta { color: var(--text-muted); font-size: 0.78rem; }
+.product-card__price { font-weight: 700; font-size: 0.92rem; }
+.product-card__dist { font-weight: 500; color: var(--text-muted); font-size: 0.78rem; }
+.product-card__tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.stock-pill, .status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.stock-pill.stock-ok { background: rgba(31, 146, 84, 0.12); color: var(--success); }
+.stock-pill.stock-low { background: rgba(181, 121, 10, 0.14); color: var(--warning); }
+.stock-pill.stock-out { background: rgba(220, 53, 69, 0.12); color: var(--danger); }
+.status-pill.on { background: rgba(47, 111, 239, 0.12); color: var(--blue); }
+.status-pill.off { background: var(--surface-2); color: var(--text-muted); }
+.status-pill.move-manual { background: rgba(139, 60, 224, 0.12); color: var(--purple); }
+.status-pill.move-sale { background: rgba(47, 111, 239, 0.12); color: var(--blue); }
+.status-pill.move-restock { background: rgba(31, 146, 84, 0.12); color: var(--success); }
+
+/* Tarjeta de promoción: sin imagen, el % de descuento es el protagonista */
+.product-card--promo .product-card__body { padding-top: 16px; }
+.promo-discount {
+  align-self: flex-start;
+  background: var(--royal);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 4px 12px;
+  border-radius: 10px;
+  margin-bottom: 2px;
+}
+.product-card__actions { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.product-card__actions button {
+  flex: 1;
+  font-size: 0.8rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.product-card__actions button:not(.secondary) { background: var(--royal); color: var(--white); }
+.product-card__actions button.secondary { background: var(--surface); color: var(--danger); border: 1px solid var(--border); }
+
+/* ---------- Modal de edición de producto ---------- */
+.product-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+.product-modal.is-open { display: flex; }
+.product-modal__backdrop { position: absolute; inset: 0; background: rgba(11, 23, 58, 0.5); animation: modal-fade 0.15s ease; }
+.product-modal__dialog {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 18px;
+  box-shadow: 0 28px 70px rgba(10, 20, 50, 0.3);
+  animation: modal-in 0.18s ease;
+}
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.product-modal__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+.product-modal__head h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+.product-modal__close { background: transparent; border: none; font-size: 1.6rem; line-height: 1; color: var(--text-muted); padding: 2px 6px; border-radius: 6px; }
+.product-modal__close:hover { background: var(--surface); color: var(--text); }
+.product-modal__dialog .settings-form { padding: 20px 22px 24px; }
+
+/* ---------- Responsivo: la barra lateral se vuelve una franja horizontal ---------- */
+@media (max-width: 900px) {
+  .admin-shell { flex-direction: column; padding: 16px 16px 70px; gap: 14px; }
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    width: 100%;
+    max-height: none;
+    flex-direction: row;
+    align-items: stretch;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+  }
+  .nav-item { flex-shrink: 0; white-space: nowrap; width: auto; }
+  .admin-sidebar__spacer { display: none; }
+  .nav-item--logout { border-top: none; border-left: 1px solid var(--border); border-radius: 11px; margin-top: 0; padding-top: 10px; padding-left: 16px; }
+  .panel-header { align-items: center; }
+  /* Evita que botones como "+ Nueva orden" se compriman a 3 líneas junto
+     al título de la tarjeta en pantallas angostas. */
+  .admin-card > .row[style*="space-between"] { flex-wrap: wrap; }
+}
