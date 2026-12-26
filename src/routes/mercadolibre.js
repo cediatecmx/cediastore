@@ -24,7 +24,7 @@ function verifySignedState(state) {
   return Number(payload.split('.')[0]) > Date.now();
 }
 
-router.get('/connect', auth.requireAdmin, (req, res) => {
+router.get('/connect', auth.requireAdmin, auth.requireRole('admin'), (req, res) => {
   if (!config.mercadolibre.enabled) return res.status(400).send('Configura ML_CLIENT_ID y ML_CLIENT_SECRET en tu .env antes de conectar Mercado Libre.');
   res.redirect(ml.buildAuthUrl(buildSignedState()));
 });
@@ -41,9 +41,9 @@ router.get('/callback', async (req, res) => {
   }
 });
 
-router.get('/status', auth.requireAdmin, async (req, res, next) => { try { res.json({ connected: await ml.isConnected() }); } catch (err) { next(err); } });
+router.get('/status', auth.requireAdmin, auth.requireRole('admin'), async (req, res, next) => { try { res.json({ connected: await ml.isConnected() }); } catch (err) { next(err); } });
 
-router.post('/publish/:productId', auth.requireAdmin, auth.requireSameOrigin, async (req, res) => {
+router.post('/publish/:productId', auth.requireAdmin, auth.requireRole('admin'), auth.requireSameOrigin, async (req, res) => {
   try {
     const product = await catalogService.getProductById(req.params.productId);
     if (!product) return res.status(404).json({ error: 'Producto no encontrado' });
